@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Form Submission</title>
+</head>
+<body>
+
+  <h2>Submit Data</h2>
+
+  <form id="dataForm">
+    <input type="text" id="name" placeholder="Name" required /><br /><br />
+    <input type="email" id="email" placeholder="Email" required /><br /><br />
+    <button type="submit">Submit</button>
+  </form>
+
+  <p id="error" style="color: red;"></p>
+
+  <script>
+    const form = document.getElementById("dataForm");
+    const errorMsg = document.getElementById("error");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorMsg.textContent = "";
+
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+
+      try {
+        const response = await fetch("http://localhost:5000/submit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name, email }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error);
+        }
+
+        // ✅ Redirect on success
+        window.location.href = "success.html";
+
+      } catch (error) {
+        // ❌ Show error on same page
+        errorMsg.textContent = error.message;
+      }
+    });
+  </script>
+
+</body>
+</html>
+
